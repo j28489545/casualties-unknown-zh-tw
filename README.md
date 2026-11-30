@@ -4,7 +4,7 @@
 
 ## 下載與安裝
 
-1. 開啟 [`zh-TW.json`](release/zh-TW.json)，按 **Download raw file** 下載。請確認檔名為 `zh-TW.json`。
+1. 開啟 [GitHub Releases](https://github.com/j28489545/casualties-unknown-zh-tw/releases)，選擇要安裝的版本，下載 **Assets** 裡的 `zh-TW.json`。
 2. 在 Steam 收藏庫對《Casualties: Unknown》按滑鼠右鍵，選擇 **管理 → 瀏覽本機檔案**。
 3. 將 `zh-TW.json` 放進 `CasualtiesUnknown_Data/Lang`，與 `EN.json` 放在同一個資料夾。
 4. 啟動遊戲，點選畫面左側的投放艙進入設定，在 **Language（語言）** 分頁選擇 **繁體中文（臺灣）**。
@@ -13,7 +13,7 @@
 
 ## 更新方式
 
-本專案以上游 [`main` 分支的 `release/zh-CN.json`](https://github.com/Orsoniks/scavgame-locale/blob/main/release/zh-CN.json) 為更新來源。更新採人工發起，檢查上游新增或改動的字串後，將新版繁中包提交到本專案的 `main` 分支。
+本專案以上游 [`main` 分支的 `release/zh-CN.json`](https://github.com/Orsoniks/scavgame-locale/blob/main/release/zh-CN.json) 為更新來源。更新採人工發起，檢查上游新增或改動的字串後，將新版繁中包提交到本專案的 `main` 分支，再依 JSON 的 `version` 建立版本標籤和 GitHub Release。
 
 更新遊戲內的語言包時，請重新下載 `zh-TW.json`、替換原有檔案，再重新啟動遊戲。
 
