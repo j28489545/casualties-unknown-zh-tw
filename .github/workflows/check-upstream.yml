@@ -1,0 +1,78 @@
+name: Check upstream Chinese locale
+on:
+  schedule:
+    - cron: '0 0 * * *'
+      timezone: Asia/Taipei
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare upstream locale with the translated baseline
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import json
+          import os
+          from urllib.request import Request, urlopen
+
+          baseline_sha = "2f155649be973ac3c6140456765fbd1ea527569e"
+          api = "https://api.github.com/repos/Orsoniks/scavgame-locale"
+
+          def fetch(path):
+              request = Request(api + path, headers={"Accept": "application/vnd.github+json"})
+              with urlopen(request, timeout=30) as response:
+                  return json.load(response)
+
+          def read_locale(blob):
+              raw = base64.b64decode(blob["content"])
+              header = f"blob {len(raw)}\0".encode()
+              if hashlib.sha1(header + raw).hexdigest() != blob["sha"]:
+                  raise ValueError("Upstream blob SHA does not match the downloaded bytes")
+              locale = json.loads(raw)
+              if not isinstance(locale, dict) or not isinstance(locale.get("main"), dict):
+                  raise ValueError("Unexpected upstream locale structure")
+              return locale
+
+          def flatten(value, path=()):
+              if isinstance(value, dict) and value:
+                  for key, child in value.items():
+                      yield from flatten(child, path + (key,))
+              elif isinstance(value, list) and value:
+                  for index, child in enumerate(value):
+                      yield from flatten(child, path + (index,))
+              else:
+                  yield path, value
+
+          latest = fetch("/contents/release/zh-CN.json?ref=main")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              print("## 上游簡中語言包檢查", file=summary)
+              print(f"- 翻譯基準 blob：`{baseline_sha}`", file=summary)
+              print(f"- 最新上游 blob：`{latest['sha']}`", file=summary)
+              if latest["sha"] == baseline_sha:
+                  print("- 簡中檔案無變動。", file=summary)
+              else:
+                  previous_blob = fetch(f"/git/blobs/{baseline_sha}")
+                  if previous_blob["sha"] != baseline_sha:
+                      raise ValueError("Unexpected upstream baseline SHA")
+                  previous = dict(flatten(read_locale(previous_blob)))
+                  current = dict(flatten(read_locale(latest)))
+                  changes = [
+                      ("新增", current.keys() - previous.keys()),
+                      ("修改", {key for key in previous.keys() & current.keys()
+                                if previous[key] != current[key]}),
+                      ("刪除", previous.keys() - current.keys()),
+                  ]
+                  for kind, keys in changes:
+                      print(f"- {kind}：{len(keys)} 項", file=summary)
+                      for key in sorted(keys, key=str):
+                          details = {"path": key, "old": previous.get(key), "new": current.get(key)}
+                          print(f"{kind} {json.dumps(details, ensure_ascii=False)}")
+                  print("\n逐項差異可在此步驟的執行紀錄查看。", file=summary)
+          PY
