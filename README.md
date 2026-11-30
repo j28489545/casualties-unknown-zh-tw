@@ -4,7 +4,7 @@
 
 ## 下載與安裝
 
-1. 開啟 [GitHub Releases](https://github.com/j28489545/casualties-unknown-zh-tw/releases)，選擇要安裝的版本，下載 **Assets** 裡的 `zh-TW.json`。
+1. 開啟 [GitHub Releases](https://github.com/j28489545/casualties-unknown-zh-tw/releases)，選擇要安裝的版本，點選發布說明中的 **下載 zh-TW.json**。如果瀏覽器直接顯示 JSON，請按 `Ctrl+S` 並以 `zh-TW.json` 儲存。
 2. 在 Steam 收藏庫對《Casualties: Unknown》按滑鼠右鍵，選擇 **管理 → 瀏覽本機檔案**。
 3. 將 `zh-TW.json` 放進 `CasualtiesUnknown_Data/Lang`，與 `EN.json` 放在同一個資料夾。
 4. 啟動遊戲，點選畫面左側的投放艙進入設定，在 **Language（語言）** 分頁選擇 **繁體中文（臺灣）**。
